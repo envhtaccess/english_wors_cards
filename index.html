@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef3f1">
+<title>Карточки слов — английский</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink: #17323b;
+  --muted: #64777d;
+  --paper: #eef3f1;
+  --white: #ffffff;
+  --line: #d7e1df;
+  --blue: #2857d8;
+  --blue-deep: #173caa;
+  --lime: #d7ed62;
+  --mist: #dce9e5;
+  --mint: #e8f1ed;
+  --coral: #c5583d;
+  --shadow: #cfdcd8;
+  font-family: "Segoe UI", "Aptos", "Trebuchet MS", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, transparent 0 49px, rgba(23,50,59,.035) 50px, transparent 51px),
+    var(--paper);
+  min-height: 100vh;
+}
+button, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, select:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.app { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 38px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.02em; }
+.brand-mark {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--blue); color: var(--lime); border-radius: 9px;
+  font-size: 18px; font-weight: 800; transform: rotate(-4deg);
+}
+.top-actions { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.reset-btn {
+  border: 0; background: transparent; padding: 8px 0; color: var(--muted);
+  cursor: pointer; text-decoration: underline; text-decoration-color: #b7c5c2; text-underline-offset: 3px;
+}
+.reset-btn:hover { color: var(--coral); }
+.intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 43px 0 29px; }
+.kicker { margin: 0 0 10px; color: var(--blue-deep); font-size: 13px; font-weight: 700; }
+h1 { margin: 0; font-size: clamp(36px, 5vw, 58px); line-height: .98; letter-spacing: -.055em; font-weight: 760; }
+.intro-copy { max-width: 430px; margin: 14px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+.stats { display: flex; align-items: stretch; gap: 10px; flex: 0 0 auto; }
+.stat {
+  min-width: 120px; padding: 14px 16px; border-left: 2px solid var(--blue);
+  background: rgba(255,255,255,.62);
+}
+.stat strong { display: block; font-size: 24px; line-height: 1.05; letter-spacing: -.04em; }
+.stat span { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; }
+.toolbar {
+  display: grid; grid-template-columns: 1fr 1.2fr auto; align-items: end; gap: 18px;
+  padding: 18px 0 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.control-label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.segmented { display: flex; gap: 5px; padding: 4px; background: #e1e9e6; border-radius: 9px; width: fit-content; }
+.unit-controls { display: flex; align-items: center; gap: 8px; }
+.review-toggle {
+  min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 11px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--muted);
+  font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.review-toggle:hover { border-color: var(--blue); color: var(--blue-deep); }
+.review-toggle[aria-pressed="true"] { border-color: var(--lime); background: var(--lime); color: #233414; }
+.review-count {
+  min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 4px;
+  border-radius: 50%; background: rgba(23,50,59,.08); font-size: 11px;
+}
+.segmented button {
+  min-height: 36px; border: 0; border-radius: 6px; background: transparent; padding: 0 12px;
+  color: #53686e; font-size: 13px; font-weight: 650; cursor: pointer; transition: background .16s ease, color .16s ease;
+}
+.segmented button[aria-pressed="true"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(23,50,59,.12); }
+.direction-group .segmented button[aria-pressed="true"] { background: var(--blue); color: white; }
+.shuffle-btn {
+  min-height: 44px; border: 1px solid var(--line); background: var(--white); border-radius: 8px;
+  padding: 0 15px; font-size: 13px; font-weight: 650; cursor: pointer;
+}
+.shuffle-btn:hover { border-color: var(--blue); color: var(--blue-deep); }
+.stage { padding-top: 24px; }
+.empty-state {
+  min-height: 180px; display: flex; align-items: center; gap: 18px; margin-top: 24px; padding: 28px;
+  border: 1px dashed #b6c8c3; border-radius: 12px; background: rgba(255,255,255,.72);
+}
+.empty-symbol {
+  width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--mint); color: var(--blue); font-size: 23px;
+}
+.empty-state h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.025em; }
+.empty-state p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.empty-state .shuffle-btn { margin-left: auto; }
+.deck-line { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 9px; color: var(--muted); font-size: 13px; }
+.deck-line strong { color: var(--ink); font-weight: 700; }
+.progress-track { height: 5px; overflow: hidden; background: #dce5e2; border-radius: 10px; margin-bottom: 17px; }
+.progress-fill { width: 0; height: 100%; background: var(--blue); transition: width .2s ease; }
+.flashcard {
+  width: 100%; min-height: 338px; padding: 23px 28px 20px; display: flex; flex-direction: column; justify-content: space-between;
+  text-align: left; border: 1px solid var(--line); border-radius: 13px; background: var(--white);
+  box-shadow: 7px 7px 0 var(--shadow); cursor: pointer; position: relative; overflow: hidden;
+}
+.flashcard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--blue); transition: background .18s ease; }
+.flashcard.is-revealed::before { background: var(--lime); }
+.card-top, .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.unit-tag {
+  padding: 6px 9px; border-radius: 5px; background: var(--mint); color: var(--blue-deep);
+  font-size: 11px; font-weight: 750; letter-spacing: .03em;
+}
+.side-tag { color: var(--muted); font-size: 12px; }
+.card-main { display: grid; place-items: center; flex: 1; padding: 30px 7%; text-align: center; }
+.prompt-text {
+  max-width: 880px; font-size: clamp(28px, 4.7vw, 54px); line-height: 1.12; font-weight: 720; letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.flashcard.is-revealed .prompt-text { color: var(--blue-deep); font-size: clamp(24px, 3.5vw, 40px); }
+.card-foot { color: var(--muted); font-size: 13px; }
+.flip-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--blue); font-size: 17px; }
+.answer-actions { display: flex; justify-content: center; gap: 10px; padding: 17px 0 0; }
+.answer-actions[hidden] { display: none !important; }
+.rate-btn {
+  min-height: 46px; border: 1px solid var(--line); border-radius: 8px; padding: 0 20px; cursor: pointer;
+  font-size: 14px; font-weight: 700; transition: transform .12s ease, background .12s ease;
+}
+.rate-btn:active { transform: translateY(1px); }
+.rate-again { background: var(--white); color: var(--ink); }
+.rate-again:hover { border-color: var(--coral); color: var(--coral); }
+.rate-known { background: var(--lime); color: #213313; border-color: var(--lime); }
+.rate-known:hover { background: #c8e24a; }
+.nav-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-top: 16px; }
+.nav-btn {
+  min-height: 46px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
+  border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.7); cursor: pointer; font-weight: 650;
+}
+.nav-btn:hover { border-color: #9fb3ad; background: var(--white); }
+.nav-btn.primary { width: auto; min-width: 190px; padding: 0 22px; background: var(--ink); color: white; border-color: var(--ink); }
+.nav-btn.primary:hover { background: var(--blue-deep); }
+.key-hint { margin: 15px 0 0; text-align: center; color: #7a8a8e; font-size: 12px; }
+kbd { font: inherit; color: var(--ink); padding: 2px 6px; border: 1px solid #cad6d2; border-radius: 4px; background: rgba(255,255,255,.65); }
+@media (max-width: 760px) {
+  .app { width: min(100% - 28px, 580px); padding-top: 18px; }
+  .intro { display: block; padding: 32px 0 22px; }
+  .stats { margin-top: 19px; }
+  .stat { flex: 1; min-width: 0; }
+  .toolbar { grid-template-columns: 1fr; gap: 13px; align-items: start; }
+  .segmented { width: 100%; }
+  .segmented button { flex: 1; }
+  .shuffle-btn { width: 100%; }
+  .flashcard { min-height: 310px; padding: 18px 18px 17px; }
+  .card-main { padding: 26px 3%; }
+}
+@media (max-width: 760px) {
+  .unit-controls { flex-wrap: wrap; }
+  .unit-controls .segmented { width: 100%; }
+  .review-toggle { justify-content: center; flex: 1; }
+  .empty-state { flex-wrap: wrap; }
+  .empty-state .shuffle-btn { width: 100%; margin-left: 0; }
+}@media (max-width: 420px) {
+  .topbar { align-items: flex-start; }
+  .top-actions { display: block; text-align: right; }
+  .top-actions .reset-btn { display: block; margin-left: auto; }
+  .nav-row { grid-template-columns: 1fr 1fr; }
+  .nav-btn.primary { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+  .flashcard { min-height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">L</span><span>Лист слов</span></div>
+    <div class="top-actions">
+      <span id="headerLearned">0 слов запомнено</span>
+      <button class="reset-btn" id="resetProgress" type="button">Сбросить отметки</button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div>
+      <p class="kicker">Тренажёр английской лексики</p>
+      <h1>Вспомни слово.</h1>
+      <p class="intro-copy">Сначала попробуй ответить сам. Открой карточку, проверь себя и отметь, что стоит повторить.</p>
+    </div>
+    <div class="stats" aria-label="Прогресс">
+      <div class="stat"><strong id="knownStat">0</strong><span>знаю</span></div>
+      <div class="stat"><strong id="againStat">0</strong><span>на повторение</span></div>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="Параметры карточек">
+    <div>
+      <span class="control-label">Учебный блок</span>
+      <div class="unit-controls">
+        <div class="segmented" role="group" aria-label="Выбрать юнит">
+          <button type="button" class="unit-filter" data-unit="all" aria-pressed="true">Все</button>
+          <button type="button" class="unit-filter" data-unit="2" aria-pressed="false">Unit 2</button>
+          <button type="button" class="unit-filter" data-unit="4" aria-pressed="false">Unit 4</button>
+        </div>
+        <button class="review-toggle" type="button" id="reviewToggle" aria-pressed="false">
+          <span aria-hidden="true">↻</span><span>На повторение</span><span class="review-count" id="reviewFilterCount">0</span>
+        </button>
+      </div>
+    </div>
+    <div class="direction-group">
+      <span class="control-label">Сначала показывать</span>
+      <div class="segmented" role="group" aria-label="Направление перевода">
+        <button type="button" class="direction-toggle" data-direction="en-ru" aria-pressed="true">English → русский</button>
+        <button type="button" class="direction-toggle" data-direction="ru-en" aria-pressed="false">Русский → English</button>
+      </div>
+    </div>
+    <button class="shuffle-btn" type="button" id="shuffle">Перемешать слова</button>
+  </section>
+
+  <main class="stage">
+    <div class="empty-state" id="emptyState" hidden role="status">
+      <span class="empty-symbol" aria-hidden="true">↻</span>
+      <div><h2>Пока нечего повторять</h2><p>Отметь слово кнопкой «Повторить», и оно появится в этом списке.</p></div>
+      <button class="shuffle-btn" type="button" id="clearReviewFilter">Показать все слова</button>
+    </div>
+    <div id="cardStack">
+    <div class="deck-line">
+      <span><strong id="deckName">Оба юнита</strong> <span id="deckSize">111 карточек</span></span>
+      <span id="cardCounter">Карточка 1 из 111</span>
+    </div>
+    <div class="progress-track" role="progressbar" aria-label="Положение в наборе" aria-valuemin="1" aria-valuemax="111" aria-valuenow="1">
+      <div class="progress-fill" id="positionProgress"></div>
+    </div>
+
+    <button class="flashcard" type="button" id="flashcard" aria-pressed="false">
+      <span class="card-top">
+        <span class="unit-tag" id="unitTag">Unit 2</span>
+        <span class="side-tag" id="sideTag">Термин</span>
+      </span>
+      <span class="card-main"><span class="prompt-text" id="promptText" aria-live="polite"></span></span>
+      <span class="card-foot">
+        <span id="cardHint">Нажми на карточку, чтобы открыть ответ</span>
+        <span class="flip-mark" aria-hidden="true">↻</span>
+      </span>
+    </button>
+
+    <div class="answer-actions" id="answerActions" hidden>
+      <button class="rate-btn rate-again" id="markAgain" type="button">Повторить</button>
+      <button class="rate-btn rate-known" id="markKnown" type="button">Знаю</button>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="previous" type="button" aria-label="Предыдущая карточка"><span aria-hidden="true">←</span><span>Назад</span></button>
+      <button class="nav-btn primary" id="reveal" type="button">Показать ответ</button>
+      <button class="nav-btn" id="next" type="button"><span>Дальше</span><span aria-hidden="true">→</span></button>
+    </div>
+    <p class="key-hint">Клавиши: <kbd>←</kbd> <kbd>→</kbd> листают карточки, <kbd>Пробел</kbd> открывает ответ</p>
+    </div>
+  </main>
+</div>
+
+<script>
+const cards = [{"unit":2,"term":"to attend / miss (lectures)","definition":"посещать / пропускать (лекции)"},{"unit":2,"term":"to award a degree","definition":"присуждать степень"},{"unit":2,"term":"to complete","definition":"заполнять (документ); завершать, заканчивать (курс / обучение)"},{"unit":2,"term":"to conduct research","definition":"проводить исследования"},{"unit":2,"term":"to defend a thesis","definition":"защищать диссертацию"},{"unit":2,"term":"to submit a thesis","definition":"представлять диссертацию"},{"unit":2,"term":"to enrol (US: enroll)","definition":"записаться на курс; поступить в учебное заведение; зачислить кого-либо"},{"unit":2,"term":"to enter a university","definition":"поступить в университет"},{"unit":2,"term":"to graduate from a university","definition":"окончить университет; получить диплом"},{"unit":2,"term":"to meet the needs / demands","definition":"удовлетворять потребности; соответствовать требованиям / запросам"},{"unit":2,"term":"to provide something","definition":"предоставлять что-либо"},{"unit":2,"term":"to provide somebody with something","definition":"предоставлять кому-либо что-либо"},{"unit":2,"term":"to provide something to somebody","definition":"предоставлять что-либо кому-либо"},{"unit":2,"term":"to rent accommodation / an apartment","definition":"арендовать, снимать жильё / квартиру"},{"unit":2,"term":"to complete an application form","definition":"заполнять бланк заявления"},{"unit":2,"term":"to fill in an application form","definition":"заполнять бланк заявления"},{"unit":2,"term":"to complete education / a master's degree","definition":"завершить обучение / окончить магистратуру"},{"unit":2,"term":"to enrol on / for (BrE), in (AmE) a course","definition":"записаться на курс"},{"unit":2,"term":"to enrol at / in a college or university","definition":"поступить в колледж или университет"},{"unit":2,"term":"to enrol somebody on / for (BrE), in (AmE) something","definition":"записать, зачислить кого-либо на что-либо"},{"unit":2,"term":"to pass an exam","definition":"сдать экзамен"},{"unit":2,"term":"to fail an exam","definition":"провалить экзамен"},{"unit":2,"term":"to retake an exam","definition":"пересдать экзамен"},{"unit":2,"term":"compulsory course / subject","definition":"обязательный курс / предмет"},{"unit":2,"term":"core subjects / curriculum","definition":"основные, базовые предметы / основная учебная программа"},{"unit":2,"term":"elective course / subject","definition":"факультативный курс / предмет по выбору"},{"unit":2,"term":"competitive admission","definition":"поступление на конкурсной основе"},{"unit":2,"term":"academic performance","definition":"успеваемость"},{"unit":2,"term":"admission","definition":"поступление; приём"},{"unit":2,"term":"applicant","definition":"абитуриент"},{"unit":2,"term":"applied science","definition":"прикладная наука"},{"unit":2,"term":"apprenticeship","definition":"ученичество; стажировка"},{"unit":2,"term":"conversion course","definition":"курс переподготовки"},{"unit":2,"term":"curriculum","definition":"учебная программа"},{"unit":2,"term":"degree paper","definition":"дипломная, выпускная работа"},{"unit":2,"term":"dormitory (informal: dorm)","definition":"студенческое общежитие"},{"unit":2,"term":"e-learning / correspondence course","definition":"дистанционная форма обучения"},{"unit":2,"term":"Further Education (FE) college / vocational college","definition":"колледж профессионального образования"},{"unit":2,"term":"final exams (informal: finals)","definition":"итоговые, выпускные экзамены"},{"unit":2,"term":"graduate (noun)","definition":"выпускник"},{"unit":2,"term":"groupmate","definition":"одногруппник"},{"unit":2,"term":"hands-on / practical experience","definition":"практический опыт; опыт практической работы"},{"unit":2,"term":"higher education institution","definition":"высшее учебное заведение; вуз"},{"unit":2,"term":"humanities","definition":"гуманитарные науки, предметы"},{"unit":2,"term":"job market","definition":"рынок труда"},{"unit":2,"term":"major","definition":"основное направление подготовки; основной предмет"},{"unit":2,"term":"part-time study","definition":"вечерняя форма обучения"},{"unit":2,"term":"full-time study","definition":"дневная форма обучения"},{"unit":2,"term":"requirement","definition":"требование"},{"unit":2,"term":"sandwich course","definition":"комбинированное обучение: занятия чередуются с работой на предприятии (обычно от 6 месяцев до 2 лет)"},{"unit":2,"term":"schedule","definition":"расписание"},{"unit":2,"term":"scholarship","definition":"стипендия"},{"unit":2,"term":"secondary education","definition":"среднее общее образование"},{"unit":2,"term":"term","definition":"семестр"},{"unit":2,"term":"tuition fees","definition":"плата за обучение"},{"unit":2,"term":"tutor","definition":"преподаватель-куратор; тьютор"},{"unit":2,"term":"tutorials","definition":"семинары-консультации; занятия с тьютором в малой группе"},{"unit":2,"term":"Unified / Uniform State Exam","definition":"ЕГЭ (Единый государственный экзамен)"},{"unit":2,"term":"Bachelor's degree","definition":"степень бакалавра"},{"unit":2,"term":"Master's degree","definition":"степень магистра"},{"unit":2,"term":"Doctorate (PhD)","definition":"степень доктора наук; в России обычно соотносится со степенью кандидата наук"},{"unit":2,"term":"Associate degree","definition":"степень младшего специалиста (в США; обычно двухлетняя программа community college)"},{"unit":2,"term":"Specialist degree","definition":"степень специалиста (российская квалификация)"},{"unit":2,"term":"undergraduate degree / course","definition":"бакалавриат; программа или степень бакалаврского уровня"},{"unit":2,"term":"graduate degree / course","definition":"магистратура; магистерская программа или степень"},{"unit":2,"term":"postgraduate degree / course","definition":"аспирантура; послевузовская программа или степень"},{"unit":4,"term":"to accept an apprenticeship","definition":"согласиться на стажировку"},{"unit":4,"term":"to be involved in something","definition":"участвовать в чём-либо; быть вовлечённым во что-либо"},{"unit":4,"term":"to claim","definition":"утверждать; заявлять"},{"unit":4,"term":"to explore","definition":"исследовать"},{"unit":4,"term":"to generate attention","definition":"привлекать внимание"},{"unit":4,"term":"to honour","definition":"чтить; почитать"},{"unit":4,"term":"to invent","definition":"изобретать"},{"unit":4,"term":"to keep up with something","definition":"поспевать за чем-либо; не отставать от чего-либо"},{"unit":4,"term":"to lay the foundation(s)","definition":"заложить основу / основы"},{"unit":4,"term":"to outperform","definition":"превосходить по техническим характеристикам; опережать"},{"unit":4,"term":"to pave the way (for / to)","definition":"проложить путь (для / к чему-либо)"},{"unit":4,"term":"to predict","definition":"предсказывать; прогнозировать"},{"unit":4,"term":"to purchase the rights","definition":"приобрести права"},{"unit":4,"term":"to recognize","definition":"признавать; выражать признание"},{"unit":4,"term":"to share the recipe","definition":"поделиться рецептом"},{"unit":4,"term":"to smuggle","definition":"заниматься контрабандой"},{"unit":4,"term":"to tackle","definition":"взяться за дело; решить (проблему)"},{"unit":4,"term":"to wear down","definition":"изнашиваться"},{"unit":4,"term":"accessible","definition":"доступный"},{"unit":4,"term":"essential","definition":"существенный; необходимый"},{"unit":4,"term":"groundbreaking","definition":"новаторский; совершающий прорыв"},{"unit":4,"term":"achievement","definition":"достижение"},{"unit":4,"term":"application","definition":"приложение; применение"},{"unit":4,"term":"artificial intelligence","definition":"искусственный интеллект"},{"unit":4,"term":"assembly line","definition":"конвейер"},{"unit":4,"term":"attempt","definition":"попытка"},{"unit":4,"term":"award","definition":"награда; премия"},{"unit":4,"term":"breakthrough","definition":"прорыв"},{"unit":4,"term":"contribution","definition":"вклад"},{"unit":4,"term":"convenience","definition":"удобство; полезное приспособление"},{"unit":4,"term":"cornerstone","definition":"краеугольный камень; фундамент; основа"},{"unit":4,"term":"discovery","definition":"открытие"},{"unit":4,"term":"efficiency","definition":"эффективность"},{"unit":4,"term":"elaborate marketing campaign","definition":"продуманная маркетинговая кампания"},{"unit":4,"term":"engine","definition":"двигатель"},{"unit":4,"term":"enterprise","definition":"предприятие"},{"unit":4,"term":"founder","definition":"основатель"},{"unit":4,"term":"high-tech security features","definition":"высокотехнологичные функции безопасности"},{"unit":4,"term":"impact","definition":"влияние"},{"unit":4,"term":"invention","definition":"изобретение"},{"unit":4,"term":"legacy","definition":"наследие"},{"unit":4,"term":"light bulb","definition":"электрическая лампочка"},{"unit":4,"term":"manufacturing might","definition":"производственная мощь"},{"unit":4,"term":"vault","definition":"хранилище"},{"unit":4,"term":"vehicle","definition":"транспортное средство"}];
+const storageKey = "wordcards-progress-v1";
+let known = new Set();
+let needsReview = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+  known = new Set(saved.known || []);
+  needsReview = new Set(saved.needsReview || []);
+} catch (error) {}
+
+let activeUnit = "all";
+let reviewOnly = false;
+let direction = "en-ru";
+let deck = [];
+let order = [];
+let cursor = 0;
+let revealed = false;
+
+const promptText = document.getElementById("promptText");
+const flashcard = document.getElementById("flashcard");
+const answerActions = document.getElementById("answerActions");
+const revealButton = document.getElementById("reveal");
+const counter = document.getElementById("cardCounter");
+const progressFill = document.getElementById("positionProgress");
+const progressTrack = document.querySelector(".progress-track");
+
+function cardId(card) { return String(card.unit) + "|" + card.term; }
+function currentCard() { return deck[order[cursor]]; }
+function saveProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      known: Array.from(known),
+      needsReview: Array.from(needsReview)
+    }));
+  } catch (error) {}
+}
+function makeDeck() {
+  const unitCards = activeUnit === "all" ? cards.slice() : cards.filter(function(card) {
+    return String(card.unit) === activeUnit;
+  });
+  deck = reviewOnly ? unitCards.filter(function(card) {
+    return needsReview.has(cardId(card));
+  }) : unitCards;
+  order = deck.map(function(_, index) { return index; });
+  cursor = 0;
+  revealed = false;
+  render();
+}
+function render() {
+  const unitCards = activeUnit === "all" ? cards : cards.filter(function(card) {
+    return String(card.unit) === activeUnit;
+  });
+  const repeatCount = unitCards.filter(function(card) {
+    return needsReview.has(cardId(card));
+  }).length;
+  document.getElementById("reviewToggle").setAttribute("aria-pressed", String(reviewOnly));
+  document.getElementById("reviewFilterCount").textContent = String(repeatCount);
+  document.getElementById("deckName").textContent = activeUnit === "all"
+    ? (reviewOnly ? "На повторение" : "Оба юнита")
+    : "Unit " + activeUnit + (reviewOnly ? " — повторение" : "");
+  const cardWord = deck.length === 1 ? "карточка" : (deck.length >= 2 && deck.length <= 4 ? "карточки" : "карточек");
+  document.getElementById("deckSize").textContent = deck.length + " " + cardWord;
+  if (!deck.length) {
+    document.getElementById("emptyState").hidden = false;
+    document.getElementById("cardStack").hidden = true;
+    document.getElementById("cardCounter").textContent = "Нет карточек для повтора";
+    document.getElementById("positionProgress").style.width = "0%";
+    return;
+  }
+  document.getElementById("emptyState").hidden = true;
+  document.getElementById("cardStack").hidden = false;
+  const card = currentCard();
+  const front = direction === "en-ru" ? card.term : card.definition;
+  const back = direction === "en-ru" ? card.definition : card.term;
+  const prompt = revealed ? back : front;
+  promptText.textContent = prompt;
+  document.getElementById("unitTag").textContent = "Unit " + card.unit;
+  document.getElementById("sideTag").textContent = revealed ? "Ответ" : (direction === "en-ru" ? "Термин" : "Перевод");
+  document.getElementById("cardHint").textContent = revealed ? "Оцени, насколько легко вспомнилось" : "Нажми на карточку, чтобы открыть ответ";
+  flashcard.classList.toggle("is-revealed", revealed);
+  flashcard.setAttribute("aria-pressed", String(revealed));
+  flashcard.setAttribute("aria-label", revealed ? "Ответ: " + prompt : "Показать ответ для: " + prompt);
+  answerActions.hidden = !revealed;
+  revealButton.textContent = revealed ? "Скрыть ответ" : "Показать ответ";
+  counter.textContent = "Карточка " + (cursor + 1) + " из " + deck.length;
+
+  progressTrack.setAttribute("aria-valuemax", String(deck.length));
+  progressTrack.setAttribute("aria-valuenow", String(cursor + 1));
+  progressFill.style.width = (((cursor + 1) / deck.length) * 100) + "%";
+
+  const ids = deck.map(cardId);
+  const knownCount = ids.filter(function(id) { return known.has(id); }).length;
+  const reviewCount = ids.filter(function(id) { return needsReview.has(id); }).length;
+  document.getElementById("knownStat").textContent = String(knownCount);
+  document.getElementById("againStat").textContent = String(reviewCount);
+  document.getElementById("headerLearned").textContent = known.size + " слов запомнено";
+}
+function flip() {
+  revealed = !revealed;
+  render();
+}
+function move(step) {
+  cursor = (cursor + step + order.length) % order.length;
+  revealed = false;
+  render();
+}
+function rate(status) {
+  const id = cardId(currentCard());
+  if (status === "known") {
+    known.add(id);
+    needsReview.delete(id);
+  } else {
+    known.delete(id);
+    needsReview.add(id);
+  }
+  saveProgress();
+  if (reviewOnly) {
+    const orderedDeck = order.map(function(index) { return deck[index]; });
+    const start = (cursor + 1) % orderedDeck.length;
+    const rotated = orderedDeck.slice(start).concat(orderedDeck.slice(0, start));
+    deck = rotated.filter(function(card) { return needsReview.has(cardId(card)); });
+    order = deck.map(function(_, index) { return index; });
+    cursor = 0;
+    revealed = false;
+    render();
+  } else {
+    move(1);
+  }
+}
+document.querySelectorAll(".unit-filter").forEach(function(button) {
+  button.addEventListener("click", function() {
+    activeUnit = button.dataset.unit;
+    document.querySelectorAll(".unit-filter").forEach(function(item) {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    makeDeck();
+  });
+});
+document.getElementById("reviewToggle").addEventListener("click", function() {
+  reviewOnly = !reviewOnly;
+  makeDeck();
+});
+document.getElementById("clearReviewFilter").addEventListener("click", function() {
+  reviewOnly = false;
+  makeDeck();
+  document.getElementById("reviewToggle").focus();
+});
+document.querySelectorAll(".direction-toggle").forEach(function(button) {
+  button.addEventListener("click", function() {
+    direction = button.dataset.direction;
+    document.querySelectorAll(".direction-toggle").forEach(function(item) {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    revealed = false;
+    render();
+  });
+});
+flashcard.addEventListener("click", flip);
+revealButton.addEventListener("click", flip);
+document.getElementById("previous").addEventListener("click", function() { move(-1); });
+document.getElementById("next").addEventListener("click", function() { move(1); });
+document.getElementById("markKnown").addEventListener("click", function() { rate("known"); });
+document.getElementById("markAgain").addEventListener("click", function() { rate("again"); });
+document.getElementById("shuffle").addEventListener("click", function() {
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  cursor = 0;
+  revealed = false;
+  render();
+});
+document.getElementById("resetProgress").addEventListener("click", function() {
+  if (!confirm("Сбросить отметки «Знаю» и «Повторить»?")) return;
+  known.clear();
+  needsReview.clear();
+  saveProgress();
+  render();
+});
+document.addEventListener("keydown", function(event) {
+  const target = event.target;
+  if (target.closest && target.closest("select, input, textarea, [contenteditable='true']")) return;
+  if (event.code === "Space") {
+    if (target.closest && target.closest("button")) return;
+    event.preventDefault();
+    flip();
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    move(1);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    move(-1);
+  }
+});
+makeDeck();
+</script>
+</body>
+</html>
